@@ -28,8 +28,11 @@ Status keys: `[ ]` todo · `[~]` in progress · `[x]` done
 - [ ] A9. Correlation structure among predictors (OC indices, ROMS) for importance interpretation (R2-m13).
 
 ## Workstream B: threshold re-grounding
-- [ ] B1. Read Kleindinst et al. (2014) fully (PDF from WHOI) and Anderson et al. (2014) HAB Index; summarise in the paper.
-- [ ] B2. Collect per-taxon regulatory/literature thresholds with citations: *Alexandrium* (state action levels, cell–toxicity relationships), *Dinophysis* (DSP), *Pseudo-nitzschia* (ASP / C-HARM practice), *Karenia*, *Margalefidinium*. Replace "literature-grounded" docstring claims with actual references.
+Findings so far: [thresholds_and_closures.md](thresholds_and_closures.md)
+- [x] B1. Read Kleindinst et al. (2014) and Anderson et al. (2014) HAB Index; summarised.
+- [~] B2. Collect per-taxon regulatory/literature thresholds with citations (first pass done; verify Maine DMR alert diagram and Keafer 2002). Replace "literature-grounded" docstring claims with actual references.
+- [ ] B2a. Stratify by region: GoM proper vs southern New England; flag sub-pixel embayment sites (Salt Pond etc.), which dominate *Alexandrium* positives in the raw data.
+- [ ] B2b. Pull `ml_analyzed` per sample from the IFCB dashboard metadata to compute volume-pooled daily concentrations.
 - [ ] B3. Make thresholds compatible with IFCB detection limit (A3): options are (a) presence/absence for *Alexandrium*, (b) multi-sample daily aggregation (cells per summed volume), (c) higher thresholds.
 - [ ] B4. Decide aggregation method (95th pct vs median vs volume-weighted daily mean) with sensitivity (R2-M3).
 - [ ] B5. Define risk classes (e.g. low/moderate/high) aligned with Kleindinst levels and how managers communicate.
@@ -49,7 +52,9 @@ Status keys: `[ ]` todo · `[~]` in progress · `[x]` done
 - [ ] C10. Exploratory: subsurface / MLD GoMOFS fields if feasible on HPC (R1-3).
 
 ## Workstream D: independent validation (R3-4)
+- [~] D0. HABhub `area-closures` API snapshot saved (`raw_data/closures/`); clean it (pair closure/opening notices, drop test records). Maine only from 2019, no ASP records.
 - [ ] D1. Request/obtain PSP toxicity & closure data 2017–2025: Maine DMR, MA DMF, NH DES; state *Alexandrium* cell counts if available.
+- [ ] D1a. Cite and compare with Record et al. (2022) Maine shellfish toxicity forecast and Ralston et al. (2026).
 - [ ] D2. Obtain annual severity outcomes post-2011 (NCCOS GoM *Alexandrium* forecast verification) to extend Kleindinst levels.
 - [ ] D3. Aggregate model risk by region/year; compare with closures and severity level.
 - [ ] D4. Prediction maps over the domain to address "the model can be everywhere"; quantify spatial false-positive extent.
