@@ -93,11 +93,28 @@ Raw HABHub export (`raw_data/IFCB/habhub_IFCB_GOM.csv`, 331k–332k samples, not
 | WHOI Northeast HAB: [forecasts](https://northeasthab.whoi.edu/habs/forecasting/2021-forecast/) | 2008–2022 | Seasonal forecast category (small/moderate etc.) | Annual severity labels: 2016, 2017, 2019 small; 2020 low–moderate |
 | Ralston et al. 2026 (*Harmful Algae* 103245) | hindcast 1994–2018; notes to 2024 | Coastal toxicity vs model; 2023 minimal, 2024 moderate | Recent annual severity; cell–toxicity relationships |
 | **HABhub API `area-closures`** (`https://habhub-api.whoi.edu/api/v1/area-closures/`) | 2011–2026 | 146 harvest-area polygons (MA, ME, NH) with closure/opening notices, year, causative organism, effective date | **Directly usable after cleaning**; snapshot saved to `raw_data/closures/habhub_area_closures_2026-12-14.json` |
-| Mass.gov [biotoxin notices](https://www.mass.gov/lists/psp-notices) | 2013–2026 | PSP/DSP/ASP closure and opening notices | Fill MA gaps |
-| Maine DMR [interactive closure map](https://www.maine.gov/dmr/fisheries/shellfish/shellfish-closures-and-aquaculture-leases-map), [ARCHIVE_BIOTOXIN](https://www1.maine.gov/geolib/catalog/metadata/ARCHIVE_BIOTOXIN.html) | archive + current | Biotoxin closure polygons | Need to request full 2017–2025 history (incl. ASP/DSP) |
+| Mass.gov [biotoxin notices](https://www.mass.gov/lists/biotoxin-notices) | 2013–2026 | 89 notice PDFs (PSP + DSP), title gives date, action, growing areas | Fill MA gaps; index saved to `raw_data/closures/massgov_biotoxin_notices_2026-12-14.csv` |
+| Maine DMR GIS, current closures (`gis.maine.gov/mapservices/.../DMR_Public_Health_Current_Shellfish_Closures/MapServer`, layers 9–12) | current only | Biotoxin closure polygons by species group, `D_APPROVED` / `D_REPEALED` | Empty in Dec 2026 (no active closures); no history. Could be polled during the season |
+| Maine DMR GIS, full closures service (`/arcgis/.../DMR_Public_Health_Shellfish_Closures`) and ARCHIVE_BIOTOXIN | historical | Historical biotoxin closure polygons | **Token required**; metadata page returns 404. Request from DMR |
+| Maine DMR biotoxin areas (`services1.arcgis.com/.../BTX_Areas/FeatureServer/126`) | static | The 6 Maine biotoxin management areas | Saved (simplified ~100 m) to `raw_data/closures/maine_dmr_btx_areas.geojson` |
 | Record et al. 2022 (*Front. Mar. Sci.* 9:923738) | recent | Stakeholder-driven ML shellfish toxicity forecast, coastal Maine | Closest prior work; uses DMR toxicity data; must cite and compare |
 
-**HABhub `area-closures` snapshot (2026-12-14):** 913 notice records (MA 633, ME 236, NH 44); organisms: *Alexandrium* 829, *Dinophysis* 10, Unknown 74. **Caveats:** records mix closure **and opening** notices (titles like "PSP Opening …"), so events must be paired to get closure durations. Some are **test entries** ("Testy Open", "Testy 1", "Zippy"). **Maine starts only in 2019**, and there are **no ASP (*Pseudo-nitzschia*) records**. Coverage is uneven by year (2019: 254 and 2025: 253, but 2018: 5).
+**HABhub `area-closures` snapshot (2026-12-14):** 913 notice records (MA 633, ME 236, NH 44); organisms: *Alexandrium* 829, *Dinophysis* 10, Unknown 74. Caveats:
+- **Openings mixed with closures**: records include both closure and opening notices (e.g. "PSP Opening …"), so they must be paired to get closure durations.
+- **Test entries**: "Testy Open", "Testy 1" and "Zippy" must be dropped.
+- **No ASP (*Pseudo-nitzschia*) records.**
+- **Uneven coverage by year**: 254 records in 2019 and 253 in 2025, but only 5 in 2018.
+- **Maine, 2019 onward**, notices per year: 88, 19, 12, 24, 15, 23, 54. The records cover **all 6 Maine biotoxin areas**:
+  - 100-A: western Maine, NH border to about Pemaquid
+  - 100-B: midcoast and Penobscot Bay
+  - 64-A: Downeast
+  - 64-B: far Downeast to the Canadian border
+  - 164-A/B: offshore
+- **Maine notice contents**: titles are just dates. Whether a notice is a closure, opening or change, and the closed extent (e.g. "Phippsburg to Pemaquid", species groups), are only in the linked DMR `.doc` notice. About 90% have a link, and these files are public on S3 and readable. Some `effectiveDate` values are wrong (a 04/21/20 notice is dated 2026-03-05), so dates must come from the title or the notice text.
+- **Massachusetts notices** in HABhub: 2011–2026, growing-area level (e.g. N1–N14, OC2–OC6, Nauset), overlapping with the Mass.gov list.
+- **New Hampshire**: 2019, 2022 and 2025 only.
+
+**Bottom line on closures:** without any data request we can build a 2019–2025 Maine record and a 2011–2026 Massachusetts record of PSP (and some DSP) closures at management-area level. This needs: (1) parsing the Maine `.doc` notices for action, extent and species; (2) pairing closure and opening notices; (3) cross-checking against Mass.gov. **Still missing:** Maine 2017–2018, all ASP (domoic acid) closures, and toxicity values (µg STX eq) rather than closure decisions. These need a request to Maine DMR / MA DMF.
 
 Other HABhub endpoints worth exploring: `stations`, `datasets`, `monitoring-systems`, `forecasting-systems`, `scores`. The site also advertises toxin monitoring time series.
 
@@ -117,7 +134,8 @@ Other HABhub endpoints worth exploring: `stations`, `datasets`, `monitoring-syst
 ## 6. Open items / to verify
 - [ ] Download the Maine DMR Phyto Alert Diagram PDF manually (blocked to scripts with 403) and confirm the trigger levels.
 - [ ] Get Keafer et al. 2002 and confirm the ~200 cells/L statement and context.
-- [ ] Ask Maine DMR for biotoxin closure history 2017–2025 (PSP, ASP, DSP).
+- [ ] Ask Maine DMR for biotoxin closure history 2017–2025 (PSP, ASP, DSP) and toxicity data; the archive GIS service needs a token.
+- [ ] Write `data_prep/` script: download HABhub Maine notice `.doc` files, parse action / extent / species, pair closures and openings, and build an area × day closure table for 2019–2025 (MA from HABhub + Mass.gov).
 - [ ] Check whether the matched composite dataset has the same site dominance.
 - [ ] Check IFCB classifier performance for *Alexandrium* at MVCO.
 - [ ] Find NCCOS seasonal forecast outcomes for 2023–2025.
