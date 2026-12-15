@@ -3,3 +3,7 @@ LICENSE
 
 # manuscript drafts and confidential reviewer reports (not for public repo)
 Preprint/
+
+# downloaded state closure notices (rebuildable cache)
+raw_data/closures/notices/
+raw_data/closures/me_notices/

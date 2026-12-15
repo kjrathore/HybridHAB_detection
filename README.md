@@ -30,6 +30,7 @@ The first five taxa are the primary classification targets. *Margalefidinium* ha
 ```
 ├── data_prep/                          # raw data acquisition and feature extraction
 │   ├── 0-extract_IFCB_data.py          # pull IFCB species counts from the HABHub API
+│   ├── 0.2-build_closure_events.py     # biotoxin closure events (ME/MA/NH) from HABHub notices, for independent validation
 │   ├── 1.0-prepare_S3_L1_list_GOM.py   # build GoMOFS/ROMS download URL list from IFCB dates
 │   ├── 1.1-s3_olci_downloader.py       # download Sentinel-3 OLCI L1 scenes (CDSE)
 │   ├── 2.12-acolite_processor_filelist.py  # run ACOLITE atmospheric correction
@@ -56,7 +57,9 @@ The first five taxa are the primary classification targets. *Margalefidinium* ha
 │       └── P2.1-plot_spatial_cv.py     # spatial CV appendix figures
 │
 ├── raw_data/IFCB/                      # HABHub IFCB export (csv/parquet)
+├── raw_data/closures/                  # HABHub closure snapshot, Mass.gov notice index, Maine biotoxin areas
 ├── processed_data/sentinel_3_L2/       # composite matchup dataset (parquet)
+├── processed_data/closures/            # closure events / notices / annual summary (from 0.2)
 ├── ml_outputs/                         # classifier/regressor results, diagnostics, spatial CV outputs
 ├── requirements.txt
 └── LICENSE

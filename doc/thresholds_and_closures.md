@@ -120,6 +120,34 @@ Other HABhub endpoints worth exploring: `stations`, `datasets`, `monitoring-syst
 
 ---
 
+### 4.1 Closure event table (built 2026-12-15)
+
+Script: `data_prep/0.2-build_closure_events.py` (run from repo root; uses the saved HABhub snapshot, `--refresh` to re-fetch). It downloads the 305 unique linked notices to `raw_data/closures/notices/` (git-ignored cache), extracts text from `.doc`, `.docx` and PDF files, and writes to `processed_data/closures/`:
+- `closure_events.csv`: one row per (harvest area, notice); 907 rows after dropping test records.
+- `closure_notices.csv`: one row per notice, with date, toxin, action and the operative sentence.
+- `closure_annual.csv`: per state × area × year × toxin: notices, tightening and relaxing counts, first tightening date, last relaxing date, window in days.
+
+How it works:
+- **Dates**: taken from the title (903) or notice text (4), not the API field.
+- **Action classes**: tighten / relax / mixed / unknown.
+  - Maine: every "this notice …" clause is classified (closes / expands closure / removes exception = tighten; repeals / reopens / reduces / creates exception = relax).
+  - MA: classified from DMF wording ("closure of …" vs "… will be rescinded").
+- **Result**: 480 relax, 358 tighten, 17 mixed, 52 unknown area-records.
+- **Spot check**: about 24 of 26 random notices classified correctly.
+
+Known gaps:
+- 22 older MA PDFs return 404.
+- Some Maine records have no linked file; these fall back to title keywords.
+- **NH PDFs are scanned or forwarded emails** with no usable text, so NH is mostly unknown (OCR would be needed).
+- Classification captures the *direction* of change, not the closed *extent*. Extent is in the legal text (e.g. "from Phippsburg to Pemaquid") and is not yet parsed.
+
+First look (Maine, PSP, notices per biotoxin area per year):
+- **2019 and 2025 were the most active years** (Area 100-A: 38 and 28 notices).
+- 2020, 2021 and 2023 were quiet. This agrees with Ralston et al. (2026), who describe 2023 as minimal and 2024 as moderate.
+- Maine issues **precautionary closures every year in late April or early May**, so the first-to-last window partly reflects routine policy. Tightening counts and (later) closed extent are better severity measures.
+- **ASP**: a domoic-acid closure episode in Area 64-A (Downeast), July–October 2020 (5 tightening, 5 relaxing notices); a few ASP mentions in 2021 and 2025.
+- Maine coverage for 2020 looks thin (1–3 notices per area) and may be a HABhub gap; check against DMR.
+
 ## 5. Proposed approach (for discussion)
 
 1. **Report detection limits explicitly** and move from per-sample to **daily volume-pooled concentrations** (needs `ml_analyzed` per sample from the IFCB dashboard metadata).
@@ -135,7 +163,10 @@ Other HABhub endpoints worth exploring: `stations`, `datasets`, `monitoring-syst
 - [ ] Download the Maine DMR Phyto Alert Diagram PDF manually (blocked to scripts with 403) and confirm the trigger levels.
 - [ ] Get Keafer et al. 2002 and confirm the ~200 cells/L statement and context.
 - [ ] Ask Maine DMR for biotoxin closure history 2017–2025 (PSP, ASP, DSP) and toxicity data; the archive GIS service needs a token.
-- [ ] Write `data_prep/` script: download HABhub Maine notice `.doc` files, parse action / extent / species, pair closures and openings, and build an area × day closure table for 2019–2025 (MA from HABhub + Mass.gov).
+- [x] Write `data_prep/0.2-build_closure_events.py`: notices → dated, toxin- and action-classified events + annual summary.
+- [ ] Parse closed extent (place-name ranges, species groups) from Maine legal text → km of coastline closed per year (Kleindinst-style).
+- [ ] OCR the NH notices (or request NH DES records); fetch the Mass.gov notice PDFs for the 22 missing MA files.
+- [ ] Map IFCB stations to closure areas (Maine biotoxin areas / MA growing areas) and compare model risk with closure activity per area-year.
 - [ ] Check whether the matched composite dataset has the same site dominance.
 - [ ] Check IFCB classifier performance for *Alexandrium* at MVCO.
 - [ ] Find NCCOS seasonal forecast outcomes for 2023–2025.

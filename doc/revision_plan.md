@@ -52,7 +52,8 @@ Findings so far: [thresholds_and_closures.md](thresholds_and_closures.md)
 - [ ] C10. Exploratory: subsurface / MLD GoMOFS fields if feasible on HPC (R1-3).
 
 ## Workstream D: independent validation (R3-4)
-- [~] D0. HABhub `area-closures` API snapshot saved (`raw_data/closures/`); clean it (pair closure/opening notices, drop test records). Maine only from 2019, no ASP records.
+- [x] D0. HABhub `area-closures` snapshot saved; `data_prep/0.2-build_closure_events.py` builds dated, classified closure events and an annual summary (ME 2019–2025, MA 2011–2026; NH needs OCR). See [thresholds_and_closures.md §4.1](thresholds_and_closures.md).
+- [ ] D0a. Parse closed extent from Maine notices → km closed per year; map IFCB stations to closure areas.
 - [ ] D1. Request/obtain PSP toxicity & closure data 2017–2025: Maine DMR, MA DMF, NH DES; state *Alexandrium* cell counts if available.
 - [ ] D1a. Cite and compare with Record et al. (2022) Maine shellfish toxicity forecast and Ralston et al. (2026).
 - [ ] D2. Obtain annual severity outcomes post-2011 (NCCOS GoM *Alexandrium* forecast verification) to extend Kleindinst levels.
